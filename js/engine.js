@@ -3,6 +3,8 @@ export const TAU = Math.PI * 2;
 export function rand(a, b) { return a + Math.random() * (b - a); }
 export function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+import { spr, blit, blitRotated, tileBg } from './sprites.js';
+
 export const PALETTE = [
   { name: 'Red', hex: '#e8442e' },
   { name: 'Blue', hex: '#2e6fe8' },
@@ -11,6 +13,16 @@ export const PALETTE = [
   { name: 'Orange', hex: '#f07720' },
   { name: 'Purple', hex: '#8e44c8' },
 ];
+
+export function paletteKey(hex) {
+  const p = PALETTE.find((c) => c.hex.toLowerCase() === String(hex).toLowerCase());
+  return p ? p.name.toLowerCase() : null;
+}
+
+export function tileBackground(ctx, name, W, H, offset) {
+  if (tileBg(ctx, name, W, H, offset || 0)) return true;
+  return false;
+}
 
 /* ---------- sound ---------- */
 
@@ -188,6 +200,22 @@ export function drawCar(ctx, x, y, s, cfg = {}, spin = 0) {
   const wheelR = s * (cfg.bigWheels ? 1.05 : 0.62);
   const bodyW = s * 3.1;
   const bodyH = s * 1.3;
+
+  // Sprite path: body + wheels + decals if the assets have arrived.
+  const key = paletteKey(color);
+  const wheelName = cfg.bigWheels ? 'wheel-big' : 'wheel-small';
+  if (key && spr('body-' + key) && spr(wheelName)) {
+    const sh = s * 1.5;
+    blit(ctx, 'body-' + key, x, y - wheelR - sh / 2 + wheelR * 0.4, bodyW, sh);
+    if (cfg.flames) blit(ctx, 'decal-flames', x - s * 0.5, y - wheelR - sh * 0.55, s * 1.7, s * 0.9);
+    if (cfg.spoiler) blit(ctx, 'decal-wing', x - s * 1.35, y - wheelR - sh - s * 0.2, s * 1.4, s * 1.2);
+    for (const wx of [x - bodyW * 0.33, x + bodyW * 0.33]) {
+      blitRotated(ctx, wheelName, wx, y, wheelR * 2, wheelR * 2, spin);
+    }
+    return;
+  }
+
+  // Programmatic fallback until assets arrive.
 
   // body
   roundRect(ctx, x - bodyW / 2, y - wheelR - bodyH, bodyW, bodyH + wheelR * 0.4, s * 0.4);

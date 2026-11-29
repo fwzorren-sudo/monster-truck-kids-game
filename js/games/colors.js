@@ -1,4 +1,5 @@
-import { PALETTE, pick, rand, circle, TAU } from '../engine.js';
+import { PALETTE, pick, rand, circle, TAU, paletteKey, tileBackground } from '../engine.js';
+import { blit, spr } from '../sprites.js';
 
 export default function colors(env) {
   const orbs = [];
@@ -52,21 +53,27 @@ export default function colors(env) {
 
   function draw() {
     const ctx = env.ctx, W = env.W, H = env.H;
-    ctx.fillStyle = '#f6f1e5';
-    ctx.fillRect(0, 0, W, H);
+    if (!tileBackground(ctx, 'bg-colors', W, H)) {
+      ctx.fillStyle = '#f6f1e5';
+      ctx.fillRect(0, 0, W, H);
+    }
 
     // target chip
     const tr = Math.min(W, H) * 0.07 + Math.sin(pulse) * 3;
-    circle(ctx, W / 2, H * 0.14, tr, target.hex);
-    ctx.strokeStyle = '#22304d';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(W / 2, H * 0.14, tr + 5, 0, TAU);
-    ctx.stroke();
+    if (!blit(ctx, 'orb-' + paletteKey(target.hex), W / 2, H * 0.14, tr * 2, tr * 2)) {
+      circle(ctx, W / 2, H * 0.14, tr, target.hex);
+      ctx.strokeStyle = '#22304d';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(W / 2, H * 0.14, tr + 5, 0, TAU);
+      ctx.stroke();
+    }
 
     for (const o of orbs) {
       const bob = Math.sin(o.phase) * 4;
-      circle(ctx, o.x, o.y + bob, o.r, o.color);
+      if (!blit(ctx, 'orb-' + paletteKey(o.color), o.x, o.y + bob, o.r * 2, o.r * 2)) {
+        circle(ctx, o.x, o.y + bob, o.r, o.color);
+      }
     }
   }
 

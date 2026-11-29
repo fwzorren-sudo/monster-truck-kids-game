@@ -1,4 +1,5 @@
 import { fitCanvas, speak, sound, addStar, onStars, Particles, drawCar, circle, roundRect } from './engine.js';
+import { loadSprites, spr, onSpritesReady } from './sprites.js';
 import rally from './games/rally.js';
 import garage from './games/garage.js';
 import colors from './games/colors.js';
@@ -28,12 +29,48 @@ env.addStar = addStar;
 let current = null;
 let last = 0;
 
-onStars((n) => { starsEl.textContent = '⭐ ' + n; });
+let currentStars = 0;
+const iconCanvases = [];
+
+function renderStars(n) {
+  currentStars = n;
+  starsEl.textContent = '';
+  if (spr('icon-star')) {
+    const img = document.createElement('img');
+    img.src = 'assets/icon-star.png';
+    starsEl.appendChild(img);
+  } else {
+    starsEl.textContent = '⭐';
+  }
+  starsEl.append(' ' + n);
+}
+onStars(renderStars);
+
+function swapIcon(el, name) {
+  const im = spr(name);
+  if (!im) return;
+  el.textContent = '';
+  const img = document.createElement('img');
+  img.src = 'assets/' + name + '.png';
+  el.appendChild(img);
+}
+
+onSpritesReady((name) => {
+  for (const c of iconCanvases) drawIcon(c, c.dataset.kind);
+  if (name === 'icon-home') swapIcon(homeEl, 'icon-home');
+  if (name === 'icon-star') renderStars(currentStars);
+});
 
 /* ---------- menu ---------- */
 
 function drawIcon(c, kind) {
   const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  if (spr('card-' + kind)) {
+    ctx.drawImage(spr('card-' + kind), 0, 0, c.width, c.height);
+    return;
+  }
+
   ctx.fillStyle = '#bfe6f7';
   ctx.fillRect(0, 0, c.width, c.height);
   const s = 12;
@@ -64,6 +101,8 @@ function buildMenu() {
     const c = document.createElement('canvas');
     c.width = 140;
     c.height = 100;
+    c.dataset.kind = g.icon;
+    iconCanvases.push(c);
     drawIcon(c, g.icon);
     const label = document.createElement('span');
     label.textContent = g.title;
@@ -129,5 +168,6 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 
+loadSprites();
 buildMenu();
 requestAnimationFrame(loop);

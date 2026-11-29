@@ -1,4 +1,4 @@
-import { PALETTE, drawCar } from '../engine.js';
+import { PALETTE, drawCar, tileBackground } from '../engine.js';
 
 export default function garage(env) {
   const cfg = { color: PALETTE[0].hex, name: PALETTE[0].name, bigWheels: true, flames: false, spoiler: false };
@@ -66,8 +66,10 @@ export default function garage(env) {
 
   function draw() {
     const ctx = env.ctx, W = env.W, H = env.H;
-    ctx.fillStyle = '#dfe8f2';
-    ctx.fillRect(0, 0, W, H);
+    if (!tileBackground(ctx, 'bg-garage', W, H)) {
+      ctx.fillStyle = '#dfe8f2';
+      ctx.fillRect(0, 0, W, H);
+    }
 
     if (driveT > 0) {
       // test-drive strip

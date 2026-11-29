@@ -1,4 +1,5 @@
-import { pick, rand, roundRect, circle, TAU, drawCar } from '../engine.js';
+import { pick, rand, roundRect, circle, TAU, drawCar, tileBackground, paletteKey } from '../engine.js';
+import { blit, spr } from '../sprites.js';
 
 const WORDS = ['Boom!', 'Smash!', 'Wham!', 'Pow!'];
 const COLORS = ['#e8442e', '#2e6fe8', '#f4b400', '#8e44c8'];
@@ -9,6 +10,7 @@ export default function smash(env) {
   let t = 0;
   let carX = 0;
   let spin = 0;
+  let pow = null;
 
   function spawn() {
     obstacles.push({
@@ -41,6 +43,7 @@ export default function smash(env) {
 
   function update(dt) {
     spin += dt * 4;
+    if (pow) pow.t -= dt;
     if (state === 'zoom') {
       t += dt;
       const o = obstacles.find((ob) => ob.pendingHit);
@@ -49,6 +52,7 @@ export default function smash(env) {
       if (carX >= target) {
         o.hit = true;
         o.pendingHit = false;
+        pow = { x: env.W * 0.25 + o.d, y: env.H * 0.68 - env.s * 1.2, t: 0.7 };
         env.particles.burst(env.W * 0.25 + o.d, env.H * 0.68 - env.s * 1.2, o.color, 20, 240);
         env.sound.pop();
         env.sound.ding();
@@ -75,6 +79,11 @@ export default function smash(env) {
     if (sx > env.W + 40) return;
     const ground = env.H * 0.68;
     const oy = ground - env.s * 1.2;
+
+    if (spr('ob-' + o.kind)) {
+      blit(ctx, 'ob-' + o.kind, sx, oy, env.s * 2.4, env.s * 2.4);
+      return;
+    }
 
     if (o.kind === 'crate') {
       roundRect(ctx, sx - env.s, oy - env.s, env.s * 2, env.s * 2, 6);
@@ -109,6 +118,13 @@ export default function smash(env) {
 
   function draw() {
     const ctx = env.ctx, W = env.W, H = env.H;
+    if (tileBackground(ctx, 'bg-smash', W, H)) {
+      for (const o of obstacles) drawObstacle(ctx, o);
+      drawCar(ctx, carX, H * 0.68, env.s, { color: '#e8442e', bigWheels: true }, spin);
+      if (pow && pow.t > 0) blit(ctx, 'pow-burst', pow.x, pow.y, env.s * 3, env.s * 1.5);
+      return;
+    }
+
     ctx.fillStyle = '#c9e4f5';
     ctx.fillRect(0, 0, W, H);
 

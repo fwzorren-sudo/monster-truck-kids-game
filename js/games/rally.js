@@ -1,4 +1,5 @@
-import { rand, drawCar } from '../engine.js';
+import { rand, drawCar, tileBackground } from '../engine.js';
+import { blit, spr } from '../sprites.js';
 
 export default function rally(env) {
   let dist = 0;
@@ -55,33 +56,38 @@ export default function rally(env) {
 
   function draw() {
     const ctx = env.ctx, W = env.W, H = env.H;
-    ctx.fillStyle = '#bfe6f7';
-    ctx.fillRect(0, 0, W, H);
-
-    // mud ground under the road line
-    ctx.fillStyle = '#7a5230';
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    for (let sx = 0; sx <= W; sx += 20) {
-      const screenY = env.H * 0.68 + Math.sin((dist + sx) / 300) * env.H * 0.09;
-      ctx.lineTo(sx, screenY);
+    if (!tileBackground(ctx, 'bg-rally', W, H, dist)) {
+      ctx.fillStyle = '#bfe6f7';
+      ctx.fillRect(0, 0, W, H);
+      // mud ground under the road line
+      ctx.fillStyle = '#7a5230';
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let sx = 0; sx <= W; sx += 20) {
+        const screenY = env.H * 0.68 + Math.sin((dist + sx) / 300) * env.H * 0.09;
+        ctx.lineTo(sx, screenY);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
     }
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
 
     // ramps
     for (const d of ramps) {
       const sx = W * 0.3 + (d - dist);
       if (sx < -60 || sx > W + 60) continue;
       const gy = env.H * 0.68 + Math.sin((dist + sx) / 300) * env.H * 0.09;
-      ctx.fillStyle = '#5b3d22';
-      ctx.beginPath();
-      ctx.moveTo(sx, gy);
-      ctx.lineTo(sx + 45, gy);
-      ctx.lineTo(sx + 45, gy - 30);
-      ctx.closePath();
-      ctx.fill();
+      if (!spr('ob-ramp')) {
+        ctx.fillStyle = '#5b3d22';
+        ctx.beginPath();
+        ctx.moveTo(sx, gy);
+        ctx.lineTo(sx + 45, gy);
+        ctx.lineTo(sx + 45, gy - 30);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        blit(ctx, 'ob-ramp', sx + 22, gy - 12, 48, 24);
+      }
     }
 
     drawCar(ctx, W * 0.3, carY, env.s, { color: '#e8442e', bigWheels: true, flames: true }, spin);
