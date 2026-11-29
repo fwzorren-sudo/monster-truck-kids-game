@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#2b3a55">
+  <title>Truck &amp; Racer Party</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <button id="home" type="button" aria-label="Back to menu" hidden>🏠</button>
+      <h1 id="title">Truck &amp; Racer Party</h1>
+      <div id="stars" aria-label="Stars">⭐ 0</div>
+    </header>
+
+    <main id="menu">
+      <div id="cards"></div>
+      <p class="hint">Pick a game!</p>
+    </main>
+
+    <section id="game" hidden>
+      <canvas id="stage" aria-label="Game"></canvas>
+      <div id="ui"></div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
