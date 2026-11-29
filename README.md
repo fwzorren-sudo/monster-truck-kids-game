@@ -15,6 +15,7 @@ A tiny, tap-only game collection for a 3-year-old who loves monster trucks, race
 
 - Plain HTML + Canvas, no build step, no dependencies.
 - Sprites load automatically from `assets/` (see [ASSET_PROMPTS.md](ASSET_PROMPTS.md)); any asset that isn't there yet falls back to programmatic canvas drawing, so the game runs fine before the artwork arrives. `tests/make-test-png.js` writes placeholder PNGs for testing the sprite path.
+- Generated PNGs get background-keyed with `tests/key-bg.js` (diffusion models paint fake backgrounds instead of emitting alpha); `tests/check-alpha.js` verifies a file has real transparent pixels.
 - Sounds via Web Audio, voice via the browser's speech synthesis.
 - Fully responsive: the canvas rescales to phone, tablet, or desktop with retina (devicePixelRatio) support.
 - Touch and mouse both work; `100dvh` layout keeps it in the viewport on phones.

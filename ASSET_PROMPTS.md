@@ -8,6 +8,8 @@ Every prompt below starts with the same **house style** line so all assets look 
 
 **Global specs:** PNG-24 with transparency (or WebP), exported at 2× for retina, named exactly as listed, placed in `assets/`. Keep the largest dimension as given.
 
+**Diffusion-generator note:** image models can't emit true alpha — they paint a solid fake background instead. The house-style prompt asks for a flat single-color background so the pipeline can key it out: run every generated PNG through `node tests/key-bg.js <file> <out> [tolerance]` (default tolerance 40; use ~70 when the model sneaks in gradients) before putting it in `assets/`. `node tests/check-alpha.js <file>` confirms a file has real transparent pixels.
+
 ---
 
 ## 1. Logo / title art
